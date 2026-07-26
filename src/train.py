@@ -106,8 +106,16 @@ def main():
     train_loader, val_loader, _ = create_dataloaders(cfg)
     model = build_model(cfg).to(device)
 
+    # Compute class weights from training set
+    class_counts = [0] * cfg["dataset"]["num_classes"]
+    for _, labels in train_loader.dataset:
+        class_counts[labels] += 1
+    total = sum(class_counts)
+    class_weights = torch.tensor([total / c for c in class_counts], device=device)
+    print(f"Class weights: {class_weights.tolist()}")
+
     label_smoothing = t_cfg.get("label_smoothing", 0.0)
-    criterion = nn.CrossEntropyLoss(label_smoothing=label_smoothing) if label_smoothing > 0 else nn.CrossEntropyLoss()
+    criterion = nn.CrossEntropyLoss(weight=class_weights, label_smoothing=label_smoothing) if label_smoothing > 0 else nn.CrossEntropyLoss(weight=class_weights)
 
     optimizer = AdamW(
         filter(lambda p: p.requires_grad, model.parameters()),

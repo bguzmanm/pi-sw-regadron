@@ -1,0 +1,48 @@
+dataset:
+  root: dataset
+  train_dir: dataset/train
+  val_dir: dataset/validation
+  test_dir: dataset/test
+  image_size: 224
+  num_classes: 2
+  class_names:
+    - healthy
+    - powdery_mildew
+
+model:
+  name: mobilenet_v3_small
+  pretrained: true
+  dropout: 0.5
+
+training:
+  batch_size: 64
+  epochs: 40
+  learning_rate: 0.0002
+  weight_decay: 0.05
+  label_smoothing: 0.15
+  lr_scheduler: cosine
+  warmup_epochs: 3
+  early_stopping_patience: 12
+  freeze_backbone_epochs: 5
+  mixup_alpha: 0.3
+  seed: 42
+
+augmentation:
+  horizontal_flip_p: 0.5
+  vertical_flip_p: 0.3
+  rotation_degrees: 25
+  color_jitter:
+    brightness: 0.4
+    contrast: 0.4
+    saturation: 0.4
+    hue: 0.15
+  random_erasing_p: 0.4
+
+export:
+  onnx_path: models/model.onnx
+  opset_version: 11
+
+predict:
+  checkpoint_path: models/best_model_s42.pt
+  image_size: 224
+  threshold: 0.5
